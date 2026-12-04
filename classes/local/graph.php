@@ -270,6 +270,19 @@ class graph {
                 $this->edges[] = [$ids[$i - 1], $ids[$i]];
             }
             $this->sequential = true;
+        } else if ($this->edges) {
+            // Stations without any restriction link would float; join them to the previous station.
+            $linked = [];
+            foreach ($this->edges as [$from, $to]) {
+                $linked[$from] = $linked[$to] = true;
+            }
+            $prev = null;
+            foreach (array_keys($this->nodes) as $id) {
+                if ($prev !== null && !isset($linked[$id])) {
+                    $this->edges[] = [$prev, $id];
+                }
+                $prev = $id;
+            }
         }
         foreach ($this->nodes as &$node) {
             unset($node['availability']);

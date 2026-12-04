@@ -38,7 +38,7 @@ require_once($CFG->libdir . '/completionlib.php');
  */
 final class graph_test extends \advanced_testcase {
     /**
-     * Course with completion, three pages in section 1 and a learning path.
+     * Course with completion, pages in sections 1-3 and a learning path.
      *
      * @return array [course, pages[], lernpfad cm_info, student]
      */
@@ -47,7 +47,7 @@ final class graph_test extends \advanced_testcase {
         $gen = $this->getDataGenerator();
         $course = $gen->create_course(['enablecompletion' => 1, 'numsections' => 3]);
         $pages = [];
-        foreach ([1, 1, 2] as $i => $section) {
+        foreach ([1, 1, 2, 3] as $i => $section) {
             $pages[] = $gen->create_module('page', ['course' => $course->id, 'section' => $section,
                 'name' => 'P' . $i, 'completion' => COMPLETION_TRACKING_MANUAL]);
         }
@@ -107,6 +107,9 @@ final class graph_test extends \advanced_testcase {
         $s1 = 's' . $modinfo->get_section_info(1)->id;
         $s2 = 's' . $modinfo->get_section_info(2)->id;
         $this->assertContains([$s1, $s2], $g->edges);
+        // Section 3 has no restriction link and follows section 2 in course order.
+        $s3 = 's' . $modinfo->get_section_info(3)->id;
+        $this->assertContains([$s2, $s3], $g->edges);
         $this->assertFalse($g->sequential);
         $this->assertSame(1, $g->nodes[$s1]['completed']);
         $this->assertSame(2, $g->nodes[$s1]['total']);
