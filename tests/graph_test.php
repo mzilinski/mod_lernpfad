@@ -65,6 +65,27 @@ final class graph_test extends \advanced_testcase {
         $this->assertSame([['c' . $pages[0]->cmid, 'c' . $pages[1]->cmid]], $g->edges);
     }
 
+    public function test_subsection_station_keeps_its_place(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $gen = $this->getDataGenerator();
+        $course = $gen->create_course(['enablecompletion' => 1, 'numsections' => 1]);
+        $manual = ['course' => $course->id, 'completion' => COMPLETION_TRACKING_MANUAL];
+        $a = $gen->create_module('page', $manual + ['section' => 1, 'name' => 'A']);
+        $sub = $gen->create_module('subsection', ['course' => $course->id, 'section' => 1, 'name' => 'S']);
+        $delegated = $DB->get_record('course_sections', ['component' => 'mod_subsection', 'itemid' => $sub->id]);
+        $gen->create_module('page', $manual + ['section' => $delegated->section, 'name' => 'In S']);
+        $b = $gen->create_module('page', $manual + ['section' => 1, 'name' => 'B']);
+        $lp = $gen->create_module('lernpfad', ['course' => $course->id, 'section' => 1,
+            'scope' => LERNPFAD_SCOPE_SECTION]);
+        $student = $gen->create_and_enrol($course, 'student');
+        $cm = get_fast_modinfo($course, $student->id)->get_cm($lp->cmid);
+
+        // The delegated section has a higher number than section 1, but the station stays between A and B.
+        $g = graph::for_cm($cm, LERNPFAD_SCOPE_SECTION, $student->id);
+        $this->assertSame(['c' . $a->cmid, 's' . $delegated->id, 'c' . $b->cmid], array_keys($g->nodes));
+    }
+
     public function test_course_scope_edges_from_restrictions_and_progress(): void {
         global $DB;
         [$course, $pages, , $student] = $this->setup_course(LERNPFAD_SCOPE_COURSE);

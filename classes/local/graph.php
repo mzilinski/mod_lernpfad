@@ -67,9 +67,19 @@ class graph {
         $g->modinfo = get_fast_modinfo($self->get_course(), $userid);
         $g->completion = new completion_info($self->get_course());
         $g->userid = $userid;
-        foreach ($g->modinfo->get_section_info_all() as $section) {
+        // Course order as shown on the course page: the activities of a subsection follow the
+        // subsection itself, not the end of the course (delegated sections have higher numbers).
+        $add = function (section_info $section) use (&$add, $g): void {
             foreach ($section->get_sequence_cm_infos() as $cm) {
                 $g->order[] = (int)$cm->id;
+                if ($cm->modname === 'subsection' && ($sub = $cm->get_delegated_section_info())) {
+                    $add($sub);
+                }
+            }
+        };
+        foreach ($g->modinfo->get_section_info_all() as $section) {
+            if (!$section->is_delegated()) {
+                $add($section);
             }
         }
         if ($scope == LERNPFAD_SCOPE_COURSE) {

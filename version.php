@@ -25,7 +25,7 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'mod_lernpfad';
-$plugin->version   = 2026110600;
-$plugin->release   = '0.1.0';
+$plugin->version   = 2026120400;
+$plugin->release   = '0.1.1';
 $plugin->requires  = 2024100700; // Moodle 4.5 (Unterabschnitte).
 $plugin->maturity  = MATURITY_ALPHA;
