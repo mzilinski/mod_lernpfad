@@ -68,6 +68,8 @@ final class graph_test extends \advanced_testcase {
     public function test_subsection_station_keeps_its_place(): void {
         global $DB;
         $this->resetAfterTest();
+        // Moodle 4.5 ships mod_subsection disabled.
+        $DB->set_field('modules', 'visible', 1, ['name' => 'subsection']);
         $gen = $this->getDataGenerator();
         $course = $gen->create_course(['enablecompletion' => 1, 'numsections' => 1]);
         $manual = ['course' => $course->id, 'completion' => COMPLETION_TRACKING_MANUAL];
